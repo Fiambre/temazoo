@@ -2281,6 +2281,9 @@ impl App {
     fn new(cc: &eframe::CreationContext<'_>) -> Self {
         let ctx = cc.egui_ctx.clone();
         egui_extras::install_image_loaders(&ctx);
+        // The whole look (colors, panels, text) is dark. Without this, a Windows set to the light theme
+        // would pick the light style slot, which `set_visuals` below does not touch.
+        ctx.set_theme(egui::ThemePreference::Dark);
         let mut v = egui::Visuals::dark();
         v.panel_fill = BG;
         v.selection.bg_fill = ACCENT;
@@ -2999,6 +3002,9 @@ impl eframe::App for App {
                             self.status = "Hace falta iniciar sesión".into();
                         }
                         login::CLOSED => self.status = "Inicio de sesión cancelado".into(),
+                        login::NO_WEBVIEW => {
+                            self.status = "Falta Microsoft Edge WebView2 Runtime (necesario para iniciar sesión). Instalalo desde microsoft.com/edge/webview2".into()
+                        }
                         _ => self.status = "No se pudo completar el inicio de sesión".into(),
                     }
                 }

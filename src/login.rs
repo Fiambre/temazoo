@@ -24,6 +24,7 @@ pub const OK: i32 = 0;
 pub const CLOSED: i32 = 1;
 pub const NEEDS_LOGIN: i32 = 2;
 pub const FAILED: i32 = 3;
+pub const NO_WEBVIEW: i32 = 4;
 
 fn profile_dir() -> PathBuf {
     let root = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
@@ -61,7 +62,9 @@ pub fn run(visible: bool) -> i32 {
         }
     }
     let Ok(webview) = builder.build(&window) else {
-        return FAILED;
+        // Usually: the Microsoft Edge WebView2 Runtime is not installed (it comes with Windows 11, but
+        // not always with Windows 10).
+        return NO_WEBVIEW;
     };
 
     let start = Instant::now();

@@ -1,6 +1,7 @@
 ; Temazoo installer (per-user, no admin needed).
 ; Build: makensis /DVERSION=1.2.3 installer\temazoo.nsi   (run from the repo root)
 !include "MUI2.nsh"
+!include "LogicLib.nsh"
 
 !ifndef VERSION
   !define VERSION "0.0.0"
@@ -37,6 +38,24 @@ Section "Temazoo"
   FileClose $0
   SetOutPath "$INSTDIR\bin"
   File "..\bin\yt-dlp.exe"
+
+  ; Signing in needs the Edge WebView2 Runtime. Windows 11 has it; Windows 10 often does not.
+  !if /FileExists "webview2-setup.exe"
+    ReadRegStr $1 HKLM "SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" "pv"
+    ${If} $1 == ""
+      ReadRegStr $1 HKLM "SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" "pv"
+    ${EndIf}
+    ${If} $1 == ""
+      ReadRegStr $1 HKCU "Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" "pv"
+    ${EndIf}
+    ${If} $1 == ""
+    ${OrIf} $1 == "0.0.0.0"
+      DetailPrint "Instalando Microsoft Edge WebView2 Runtime (necesario para iniciar sesión)..."
+      SetOutPath "$PLUGINSDIR"
+      File "/oname=webview2-setup.exe" "webview2-setup.exe"
+      ExecWait '"$PLUGINSDIR\webview2-setup.exe" /silent /install'
+    ${EndIf}
+  !endif
 
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\Temazoo.lnk" "$INSTDIR\temazoo.exe"

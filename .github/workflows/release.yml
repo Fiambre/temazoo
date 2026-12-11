@@ -36,6 +36,13 @@ jobs:
           New-Item -ItemType Directory -Force bin | Out-Null
           Invoke-WebRequest https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe -OutFile bin/yt-dlp.exe
 
+      - name: Descargar instalador de WebView2
+        shell: pwsh
+        run: |
+          # Included in the installer, which runs it only when the machine has no WebView2 Runtime.
+          Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile installer/webview2-setup.exe -MaximumRetryCount 5 -RetryIntervalSec 10
+          if ((Get-Item installer/webview2-setup.exe).Length -lt 500KB) { throw 'WebView2: descarga inválida' }
+
       - name: Instalar NSIS
         shell: pwsh
         run: |

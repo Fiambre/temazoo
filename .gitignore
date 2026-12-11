@@ -4,3 +4,4 @@
 # Sesión de Google y ajustes locales: NUNCA al repositorio
 headers.json
 config.json
+installer/webview2-setup.exe
